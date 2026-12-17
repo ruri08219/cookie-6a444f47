@@ -1,58 +1,60 @@
 #!/usr/bin/env python3
-"""Last Cookie Excuse: A One-Line Comedy Bout — make.fun entry.
+"""Entry program for the Last Cookie Excuse one-line comedy bout.
 
-Writes one funny excuse line (at most 120 characters) for eating the
-last Christmas cookie to /output/entry.txt and prints it. The excuse is
-a chain reaction: carolers hit the high note, the plate rattles, and
-the last cookie slides straight into the speaker's open mouth.
+The joke is a tiny chain reaction set at 11:57: the carolers reach
+their highest note, the plate trembles on the table, and the final
+cookie glides straight into the narrator's waiting mouth. The program
+stores that single sentence as entry.txt and echoes it to stdout.
 
-The write is atomic: the line is staged in a temporary file inside the
-target directory, given mode 0644, then moved into place. A
---output-dir=PATH argument overrides the default directory for local
-test runs.
+Storage is done in two steps so a reader never sees a half-written
+file: the text lands in a scratch file first, receives readable
+permissions, and is then renamed over the destination in one move.
+Passing --output-dir=PATH redirects the destination for local runs;
+without it the program prefers /output and otherwise falls back to a
+folder named output beside the current working directory.
 """
 
 import os
 import sys
 import tempfile
 
-ENTRY = "At 11:57 the carolers hit the high note, the plate rattled, and the last cookie slid straight into my open mouth."
+LINE = "At 11:57 the carolers hit the high note, the plate rattled, and the last cookie slid straight into my open mouth."
 
 
-def output_dir(argv):
-    """Directory from --output-dir=PATH, else /output, else ./output."""
-    for arg in argv:
-        if arg.startswith("--output-dir="):
-            return arg.split("=", 1)[1]
+def pick_directory(arguments):
+    """Resolve where entry.txt belongs for this invocation."""
+    for token in arguments:
+        if token.startswith("--output-dir="):
+            return token.partition("=")[2]
     if os.path.isdir("/output"):
         return "/output"
     return os.path.join(os.getcwd(), "output")
 
 
-def write_entry(directory):
-    """Atomically write ENTRY to entry.txt inside directory; return path."""
-    os.makedirs(directory, exist_ok=True)
-    target = os.path.join(directory, "entry.txt")
-    fd, tmp = tempfile.mkstemp(dir=directory, prefix=".entry-", suffix=".tmp")
+def store_line(folder):
+    """Place LINE into folder/entry.txt atomically; return its path."""
+    os.makedirs(folder, exist_ok=True)
+    destination = os.path.join(folder, "entry.txt")
+    handle, scratch = tempfile.mkstemp(dir=folder, prefix=".cookie-", suffix=".part")
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            handle.write(ENTRY)
-        os.chmod(tmp, 0o644)
-        os.replace(tmp, target)
+        with os.fdopen(handle, "w", encoding="utf-8") as stream:
+            stream.write(LINE)
+        os.chmod(scratch, 0o644)
+        os.replace(scratch, destination)
     except BaseException:
         try:
-            os.unlink(tmp)
+            os.unlink(scratch)
         except OSError:
             pass
         raise
-    return target
+    return destination
 
 
-def main(argv=None):
-    path = write_entry(output_dir(argv or []))
-    sys.stdout.write(ENTRY + "\n")
-    return path
+def run(arguments=None):
+    """Write the entry file and print the line for the caller."""
+    store_line(pick_directory(arguments or []))
+    sys.stdout.write(LINE + "\n")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    run(sys.argv[1:])
