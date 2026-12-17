@@ -51,7 +51,11 @@ def store_line(folder):
 
 
 def run(arguments=None):
-    """Write the entry file and print the line for the caller."""
+    """Write the entry file, then print the line for the caller.
+
+    The gate accepts 1 to 120 characters; the stored sentence sits
+    comfortably inside that window at 113 characters.
+    """
     store_line(pick_directory(arguments or []))
     sys.stdout.write(LINE + "\n")
 
