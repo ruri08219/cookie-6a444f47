@@ -2,7 +2,9 @@
 """Last Cookie Excuse: A One-Line Comedy Bout — make.fun entry.
 
 Writes one funny excuse line (at most 120 characters) for eating the
-last Christmas cookie to /output/entry.txt and prints it.
+last Christmas cookie to /output/entry.txt and prints it. The excuse is
+a chain reaction: carolers hit the high note, the plate rattles, and
+the last cookie slides straight into the speaker's open mouth.
 
 The write is atomic: the line is staged in a temporary file inside the
 target directory, given mode 0644, then moved into place. A
@@ -14,7 +16,7 @@ import os
 import sys
 import tempfile
 
-ENTRY = "At 11:57 the carolers hit the high note, the cookie plate rattled, and the last one slid into my open mouth."
+ENTRY = "At 11:57 the carolers hit the high note, the plate rattled, and the last cookie slid straight into my open mouth."
 
 
 def output_dir(argv):
